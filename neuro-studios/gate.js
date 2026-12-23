@@ -42,6 +42,19 @@ $('show').onclick = () => {
   $('show').textContent = pass.type === 'text' ? 'Show' : 'Hide'
 }
 const enc = new TextEncoder()
+const invitation = new URLSearchParams(location.hash.slice(1)).get('invite')
+if (invitation) {
+  $('welcome').textContent = 'Private invitation · Enter your password to open your own workspace.'
+}
+const unhex = (text) => Uint8Array.from(text.match(/../g), (b) => parseInt(b, 16))
+const unbase = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0))
+const decrypt = (key, b, id) =>
+  crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: b.slice(0, 12), additionalData: enc.encode(id) },
+    key,
+    b.slice(12),
+  )
+
 async function bytes(file) {
   const r = await fetch('./' + file, { credentials: 'omit', cache: 'no-cache' })
   if (!r.ok) throw Error('Studio files unavailable. Please refresh and try again.')
@@ -60,26 +73,46 @@ $('unlock').onsubmit = async (ev) => {
   try {
     const master = await crypto.subtle.importKey(
       'raw',
-      enc.encode(pass.value.trim()),
+      enc.encode((invitation ? invitation + '\n' : '') + pass.value.trim()),
       'PBKDF2',
       false,
-      ['deriveKey'],
+      ['deriveKey', 'deriveBits'],
     )
-    const file = await bytes('studio.bin')
-    const key = await crypto.subtle.deriveKey(
-      { name: 'PBKDF2', salt: file.slice(0, 16), iterations: 600000, hash: 'SHA-256' },
+    const access = JSON.parse(new TextDecoder().decode(await bytes('access.json')))
+    const index = invitation ? 1 : 0
+    const { salt, box } = access.slots[index]
+    const local = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: unhex(salt), iterations: 600000, hash: 'SHA-256' },
       master,
       { name: 'AES-GCM', length: 256 },
       false,
       ['decrypt', 'encrypt'],
     )
-    const decode = (b, id) =>
-      crypto.subtle.decrypt(
-        { name: 'AES-GCM', iv: b.slice(0, 12), additionalData: enc.encode(id) },
-        key,
-        b.slice(12),
+    const key = await crypto.subtle.importKey(
+      'raw',
+      await decrypt(local, unbase(box), 'neuro-content-v2:' + index),
+      'AES-GCM',
+      false,
+      ['decrypt'],
+    )
+    const decode = (b, id) => decrypt(key, b, id)
+    const state = JSON.parse(
+      new TextDecoder().decode(await decode(await bytes('studio.bin'), 'studio')),
+    )
+    const auth =
+      state.data.voiceService &&
+      new Uint8Array(
+        await crypto.subtle.deriveBits(
+          {
+            name: 'PBKDF2',
+            salt: enc.encode('neuro-speech-v1:' + salt),
+            iterations: 600000,
+            hash: 'SHA-256',
+          },
+          master,
+          256,
+        ),
       )
-    const state = JSON.parse(new TextDecoder().decode(await decode(file.slice(16), 'studio')))
     opened = true
     pass.value = ''
     button.textContent = 'Opening workspace…'
@@ -91,12 +124,14 @@ $('unlock').onsubmit = async (ev) => {
     URL.revokeObjectURL(url)
     await app.start(
       state.data,
-      key,
+      local,
       async (id, part) => decode(await bytes(part), id),
       (t) => {
         button.textContent = t
       },
+      { guest: !!invitation, auth },
     )
+    if (invitation) history.replaceState(null, '', location.pathname)
     window.removeEventListener('resize', paint)
     $('gate').remove()
     $('gateStyle').remove()
