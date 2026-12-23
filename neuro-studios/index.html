@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#0d0e11" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' blob:; style-src 'unsafe-inline'; img-src 'self' blob: data:; font-src data:; media-src blob:; connect-src 'self' blob: https:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Neuro Studios</title>
+    <link rel="icon" href="./mark.svg" />
+    <style id="gateStyle">
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0c0d0f;
+        color: #fff;
+        font:
+          16px/1.55 system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      #gate {
+        min-height: 100svh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+      }
+      #gate::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background:
+          radial-gradient(ellipse at 85% 70%, #2e1411, transparent 55%),
+          radial-gradient(ellipse at 9% 24%, #231513, transparent 40%);
+      }
+      header,
+      footer {
+        padding: clamp(22px, 4vw, 54px) clamp(24px, 6vw, 96px);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header {
+        font-size: 22px;
+        letter-spacing: -0.06em;
+        font-weight: 750;
+      }
+      footer {
+        font-size: 13px;
+        color: #a4a6ad;
+        justify-content: center;
+      }
+      main {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 20px;
+      }
+      #wave {
+        position: absolute;
+        width: 100%;
+        height: 72%;
+        top: 14%;
+        z-index: -1;
+        opacity: 0.85;
+      }
+      form {
+        width: min(100%, 427px);
+        padding: clamp(24px, 5vw, 39px);
+        border-radius: 24px;
+        background: #16171afc;
+        border: 1px solid #363438;
+        box-shadow: 0 24px 80px #0009;
+      }
+      .badge {
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border: 1px solid #623021;
+        background: #331e19;
+        color: #ff7758;
+        border-radius: 15px;
+      }
+      h1 {
+        font-size: 32px;
+        line-height: 1.13;
+        margin: 22px 0 10px;
+        letter-spacing: -0.055em;
+      }
+      p {
+        font-size: 15px;
+        color: #b1b2bc;
+        margin: 0 0 26px;
+      }
+      label {
+        font-weight: 600;
+        display: block;
+        font-size: 14px;
+        margin-bottom: 9px;
+      }
+      .field {
+        position: relative;
+      }
+      input {
+        appearance: none;
+        font: inherit;
+        letter-spacing: 0.04em;
+        padding: 13px 73px 13px 14px;
+        color: #fff;
+        background: #0e0f11;
+        border: 1px solid #3c3d43;
+        width: 100%;
+        border-radius: 11px;
+      }
+      input:focus-visible {
+        outline: 2px solid #ff6a46;
+        outline-offset: 2px;
+      }
+      button {
+        cursor: pointer;
+        font: inherit;
+        border: 0;
+      }
+      .field button {
+        font-size: 14px;
+        position: absolute;
+        right: 6px;
+        top: 0;
+        height: 100%;
+        color: #c3c4ca;
+        background: none;
+        padding: 0 12px;
+      }
+      #open {
+        width: 100%;
+        padding: 14px 10px;
+        background: #ff704d;
+        color: #160b08;
+        font-weight: 700;
+        border-radius: 11px;
+        margin-top: 19px;
+      }
+      #open:hover {
+        background: #ff8769;
+      }
+      #open:disabled {
+        opacity: 0.72;
+        cursor: progress;
+      }
+      #note:not(:empty) {
+        font-size: 14px;
+        margin-top: 16px;
+        color: #ffac94;
+      }
+    </style>
+  </head>
+  <body style="margin: 0; background: #0c0d0f">
+    <div id="gate">
+      <header><img width="34" src="./mark.svg" alt="" />Neuro Studios</header>
+      <canvas id="wave" aria-hidden="true"></canvas>
+      <main>
+        <form id="unlock">
+          <div class="badge">
+            <svg
+              width="23"
+              height="23"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            >
+              <rect x="4" y="10" width="16" height="12" rx="3" />
+              <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2" />
+            </svg>
+          </div>
+          <h1>Open your studio</h1>
+          <p>Enter the studio password to access your podcast workspace.</p>
+          <label for="pass">Studio password</label>
+          <div class="field">
+            <input
+              id="pass"
+              type="password"
+              autocomplete="current-password"
+              required
+              spellcheck="false"
+              autocapitalize="none"
+            /><button id="show" type="button">Show</button>
+          </div>
+          <button id="open" type="submit">Unlock studio</button>
+          <div id="note" role="status"></div>
+        </form>
+      </main>
+      <footer>Encrypted workspace &nbsp;·&nbsp; Edits stay in this browser</footer>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="./gate.js"></script>
+  </body>
+</html>
