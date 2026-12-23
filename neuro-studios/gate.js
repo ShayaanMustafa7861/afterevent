@@ -99,6 +99,16 @@ $('unlock').onsubmit = async (ev) => {
     const state = JSON.parse(
       new TextDecoder().decode(await decode(await bytes('studio.bin'), 'studio')),
     )
+    const library = access.slots[index].library
+    const libraryKey = library
+      ? await crypto.subtle.importKey(
+          'raw',
+          await decrypt(local, unbase(library), 'neuro-library-v1:' + index),
+          'AES-GCM',
+          false,
+          ['encrypt', 'decrypt'],
+        )
+      : local
     const auth =
       state.data.voiceService &&
       new Uint8Array(
@@ -124,7 +134,7 @@ $('unlock').onsubmit = async (ev) => {
     URL.revokeObjectURL(url)
     await app.start(
       state.data,
-      local,
+      libraryKey,
       async (id, part) => decode(await bytes(part), id),
       (t) => {
         button.textContent = t
